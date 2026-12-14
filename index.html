@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend SDE-3 playbook</title>
+<meta name="claude:search" content="An interactive study guide for senior backend and lead engineer interviews, covering backend fundamentals from first principles, API design, an end-to-end backend mind map, and advanced backend with AI systems. Readers click through a request journey, explore a full branching mind map of backend topics and tools, use a capacity estimator, flip interview flashcards and tick off a prep checklist. Aluminium-grey page with black type and orange highlights, like a precision instrument. Also a system design cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#ececee);--panel:light-dark(#f7f7f8,#1c1e21);--line:light-dark(#c8cace,#2f3237);--mute:light-dark(#53565c,#a3a6ac);--acc:#ff4f00;--accs:light-dark(#ffe3d6,#3a1f12);--code:#0f1012;--codeink:#e6e6e8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-weight:600;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.015em}
+h3{font-size:20px;margin-top:1.2em}h4{font-size:16px;margin-top:1em}
+p{max-width:70ch;margin:.4em 0 .9em}a{color:inherit}
+.band{padding-block:clamp(32px,4.5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px}
+code{font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:500}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:10;background:var(--ink);color:var(--bg)}
+.top .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px)}
+.top a{text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500;font-size:15px;white-space:nowrap}
+.top a:hover{background:var(--acc);color:#fff}
+.top b{color:var(--acc);padding:10px 12px 10px 0;white-space:nowrap}
+</style>
+<nav class="top" aria-label="Sections"><div class="scroll">
+<b>SDE-3</b>
+<a href="#principles">First principles</a>
+<a href="#api">API design</a>
+<a href="#mindmap">Mind map</a>
+<a href="#advanced">Advanced &amp; AI</a>
+<a href="#kit">Interview kit</a>
+</div></nav>
+
+<style>
+.hero h1{max-width:18ch}
+.inst{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
+.read{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:24px;align-items:start}
+.read .big{font-size:clamp(44px,7vw,80px);font-weight:600;line-height:1;letter-spacing:-.03em}
+.read .big small{font-size:.35em;color:var(--mute);font-weight:500;letter-spacing:0}
+.read .nm{font-size:22px;font-weight:600;margin-bottom:4px}
+.read dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 14px}
+.read dt{color:var(--mute);font-weight:500}.read dd{margin:0}
+.track{position:relative;margin-top:26px;padding-top:18px}
+.rail{position:absolute;left:0;right:0;top:30px;height:3px;background:var(--ink);border-radius:2px}
+.ptr{position:absolute;top:22px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px var(--accs);animation:run 7s linear infinite}
+@keyframes run{from{left:0}to{left:100%}}
+.stops{position:relative;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.stops button{background:none;border:0;padding:0 2px 6px;cursor:pointer;text-align:center;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.stops i{display:block;width:3px;height:14px;background:var(--ink)}
+.stops span{font-size:13px;font-weight:500;line-height:1.2}
+.stops em{font-style:normal;font-size:13px;color:var(--mute)}
+.stops button[aria-pressed=true] i{background:var(--acc);height:22px;width:5px}
+.stops button[aria-pressed=true] span{color:var(--acc)}
+.async{color:var(--mute);font-size:13px;margin-top:6px}
+@media(max-width:760px){.read{grid-template-columns:minmax(0,1fr)}.stops{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}.rail,.ptr{display:none}}
+</style>
+<header class="band hero"><div class="wrap">
+<h1>Backend from first principles to AI systems</h1>
+<p class="lede">A study instrument for SDE-3 and lead backend interviews. Start by following one request through the stack: click any stop to see what happens there, what breaks and what an interviewer probes.</p>
+<div class="inst" aria-label="Request journey">
+<div class="read">
+<div><div class="big" id="cum">0<small> ms</small></div><div class="async">Cumulative synchronous latency to this stop (typical budget, about)</div></div>
+<div><div class="nm" id="snm">Client</div><dl id="sdl"></dl></div>
+</div>
+<div class="track"><div class="rail"></div><div class="ptr" aria-hidden="true"></div>
+<div class="stops" id="stops"></div></div>
+<div class="async">Queue and workers run after the response is sent. Their cost does not hit user latency, but their failures still hit users.</div>
+</div>
+</div></header>
+
+<style>
+.part{border-top:1px solid var(--line)}
+.part.alt{background:var(--panel)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 32px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 26px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.alt .card{background:var(--bg)}
+.card h3,.card h4{margin-top:0}
+.card ul,.card ol{padding-left:1.1em;margin:.3em 0}
+.card li{margin:.25em 0}
+.key{color:var(--acc);font-weight:600}
+.tw{overflow-x:auto;margin:12px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--bg)}
+.alt th{background:var(--panel)}
+.y{color:var(--acc);font-weight:600}
+.code{margin:12px 0;border-radius:10px;overflow:hidden;background:var(--code);color:var(--codeink)}
+.code header{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;font-size:13px;color:#a9abb0;border-bottom:1px solid #26282c}
+.code button{background:#26282c;border:0;border-radius:6px;color:#e6e6e8;padding:8px 12px;min-height:36px;cursor:pointer;font-size:13px}
+.code button:hover{background:var(--acc)}
+.code pre{margin:0;padding:14px;font:13.5px/1.55 "Geist Mono",ui-monospace,Menlo,monospace}
+.note{font-size:14px;color:var(--mute)}
+</style>
+
+<section class="band part" id="principles"><div class="wrap">
+<h2>Backend from first principles</h2>
+<p class="lede">Every backend is the same few physical facts — memory is fast, disks and networks are slow, machines fail, clocks lie — dressed in frameworks. Senior answers reason from these facts, not from tool names.</p>
+
+<style>
+.lat{display:grid;gap:7px;margin:14px 0}
+.lat div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;font-size:15px}
+.lat s{display:block;height:14px;background:var(--ink);border-radius:3px;text-decoration:none}
+.lat div.hot s{background:var(--acc)}
+.lat b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.lat div{grid-template-columns:minmax(0,1fr) 5.5em}.lat s{grid-column:1/-1;order:3}}
+</style>
+<h3>Numbers that shape every design (log scale, about)</h3>
+<div class="lat" id="lat"></div>
+<p class="note">Order-of-magnitude figures; real hardware varies. The lesson: one cross-region round trip costs as much as a million memory reads, so design to avoid chatty remote calls on the hot path.</p>
+
+<div class="g2" style="margin-top:28px">
+<div class="card"><h3>Concurrency models</h3>
+<ul>
+<li><b>Thread per request</b> (Tomcat, Spring MVC): simple, blocking I/O; capacity ≈ pool size. Little's law sizes it: concurrency = throughput × latency. 2,000 rps × 50 ms = 100 busy threads.</li>
+<li><b>Event loop</b> (Netty, WebFlux, Node): few threads, non-blocking I/O; one blocking call stalls everyone. Needs backpressure end to end.</li>
+<li><b>Virtual threads</b> (Java 21+): blocking style with event-loop scale. Watch pinning on <code>synchronized</code> around I/O (largely fixed in JDK 24) and ThreadLocal-heavy libraries. Pool sizes stop being the limit; connection pools become it.</li>
+</ul></div>
+<div class="card"><h3>Storage engines</h3>
+<ul>
+<li><b>B+ tree</b> (Postgres, InnoDB): in-place updates, great reads and range scans; random-write cost and page splits.</li>
+<li><b>LSM tree</b> (Cassandra, RocksDB, ScyllaDB): append to memtable + WAL, flush to SSTables, compact later. High write throughput; read and space amplification; bloom filters save reads.</li>
+<li><b>WAL</b> is the durability primitive everywhere: fsync the log, apply later. It also powers replication and CDC.</li>
+</ul></div>
+</div>
+
+<h3>Transactions and isolation — the anomaly each level allows</h3>
+<div class="tw"><table class="stack">
+<thead><tr><th>Level</th><th>Prevents</th><th>Still allows</th><th>Where you meet it</th></tr></thead>
+<tbody>
+<tr><td>Read committed</td><td>Dirty reads, dirty writes</td><td>Non-repeatable reads, lost updates, write skew</td><td>Postgres and Oracle default</td></tr>
+<tr><td>Repeatable read / snapshot</td><td>Non-repeatable reads; PG snapshot also blocks phantoms for reads</td><td><span class="y">Write skew</span> (two doctors both go off-call)</td><td>MySQL InnoDB default (uses gap locks); PG REPEATABLE READ = snapshot isolation</td></tr>
+<tr><td>Serializable</td><td>All of the above</td><td>Nothing — but expect aborts; retry on serialization failure</td><td>PG SSI, CockroachDB default, Spanner</td></tr>
+</tbody></table></div>
+<p class="note">Fixing lost updates without serializable: atomic <code>UPDATE … SET qty = qty - 1 WHERE qty &gt; 0</code>, <code>SELECT … FOR UPDATE</code>, or optimistic locking with a version column (JPA <code>@Version</code>).</p>
+
+<div class="g3" style="margin-top:26px">
+<div class="card"><h3>Indexing</h3><ul>
+<li>Composite index order: equality columns first, then range, then sort.</li>
+<li>Covering index avoids heap lookups (<code>INCLUDE</code> in PG).</li>
+<li>Every index taxes writes and buffer cache. Read <code>EXPLAIN ANALYZE</code>, not guesses.</li>
+<li>Low-selectivity columns rarely help alone; partial indexes do (<code>WHERE status='PENDING'</code>).</li></ul></div>
+<div class="card"><h3>Replication</h3><ul>
+<li>Leader–follower: async (lag, possible data loss on failover) vs semi-sync.</li>
+<li>Read-your-writes: route the user to the leader for N seconds after a write, or wait for replica LSN.</li>
+<li>Multi-leader and leaderless (Dynamo-style quorums, R + W &gt; N) need conflict resolution.</li></ul></div>
+<div class="card"><h3>Partitioning</h3><ul>
+<li>Range: good scans, hot tail on time keys. Hash: even spread, no ranges.</li>
+<li>Consistent hashing with virtual nodes limits data movement when nodes change.</li>
+<li>Hot keys: salt the key into N sub-keys and merge on read; cache hot reads.</li>
+<li>Cross-shard queries and transactions are the real cost — choose the shard key from access patterns.</li></ul></div>
+<div class="card"><h3>Caching</h3><ul>
+<li>Cache-aside (default), read-through, write-through, write-behind.</li>
+<li>Invalidate on write by deleting the key, not updating it, to avoid racing stale sets.</li>
+<li>Stampede: single-flight lock, probabilistic early refresh, TTL jitter.</li>
+<li>Two levels: in-process (Caffeine) for hot keys + Redis for shared state.</li></ul></div>
+<div class="card"><h3>Messaging</h3><ul>
+<li>Queue (SQS, RabbitMQ): work distribution, per-message ack. Log (Kafka): replayable, ordered per partition, consumer groups.</li>
+<li>Delivery is at-least-once in practice. "Exactly once" = at-least-once + idempotent consumer (dedupe on event id).</li>
+<li>Ordering only within a partition key; parallelism = partitions.</li></ul></div>
+<div class="card"><h3>Distributed truths</h3><ul>
+<li>CAP says during a partition you pick C or A; PACELC adds: else, latency vs consistency.</li>
+<li>Wall clocks drift — order with Lamport/vector clocks or hybrid logical clocks.</li>
+<li>Locks need leases plus <span class="y">fencing tokens</span>; a paused GC can outlive a lease.</li>
+<li>Consensus (Raft) gives a replicated log: leader election, majority commit.</li></ul></div>
+</div>
+
+<h3>Reliability patterns</h3>
+<div class="g2">
+<div class="card"><h4>Failure handling</h4><ul>
+<li><b>Timeouts</b> on every remote call; propagate a deadline so downstream stops work the caller abandoned.</li>
+<li><b>Retries</b> only for idempotent operations and transient errors, with exponential backoff, full jitter and a retry budget.</li>
+<li><b>Circuit breaker</b> (Resilience4j): fail fast when a dependency is sick, probe in half-open.</li>
+<li><b>Bulkheads</b>: separate pools per dependency so one slow service can't drain all threads.</li>
+<li><b>Load shedding</b>: reject early (429/503) when queues grow; prioritise paid or critical traffic.</li></ul></div>
+<div class="card"><h4>Rate limiting algorithms</h4><ul>
+<li><b>Token bucket</b>: allows bursts up to capacity; the industry default.</li>
+<li><b>Leaky bucket</b>: smooth constant outflow; queues bursts.</li>
+<li><b>Fixed window</b>: cheap, double burst at boundaries.</li>
+<li><b>Sliding log</b>: exact, memory-heavy.</li>
+<li><b>Sliding window counter</b>: weighted blend of two windows; accurate and cheap.</li></ul></div>
+</div>
+<div class="code"><header><span>Java — backoff with full jitter</span><button data-copy>Copy</button></header><pre>Duration backoff(int attempt) {
+  long base = 100, cap = 10_000;                       // ms
+  long exp = Math.min(cap, base * (1L &lt;&lt; Math.min(attempt, 20)));
+  return Duration.ofMillis(ThreadLocalRandom.current().nextLong(exp + 1)); // full jitter
+}
+// Retry only idempotent calls, only on 429 / 503 / timeouts,
+// within the caller's deadline, and within a budget (retries &lt;= ~10% of requests).</pre></div>
+<div class="code"><header><span>Redis Lua — atomic token bucket</span><button data-copy>Copy</button></header><pre>-- KEYS[1]=bucket   ARGV: capacity, refill_per_sec, now_ms, cost
+local b    = redis.call('HMGET', KEYS[1], 'tokens', 'ts')
+local cap  = tonumber(ARGV[1]); local rate = tonumber(ARGV[2])
+local now  = tonumber(ARGV[3]); local cost = tonumber(ARGV[4])
+local tokens = tonumber(b[1]) or cap
+local ts     = tonumber(b[2]) or now
+tokens = math.min(cap, tokens + (now - ts) / 1000 * rate)
+local ok = tokens &gt;= cost
+if ok then tokens = tokens - cost end
+redis.call('HSET', KEYS[1], 'tokens', tokens, 'ts', now)
+redis.call('PEXPIRE', KEYS[1], math.ceil(cap / rate * 1000))
+return ok and 1 or 0</pre></div>
+
+<div class="g3" style="margin-top:20px">
+<div class="card"><h3>Observability</h3><ul>
+<li><b>RED</b> for services (rate, errors, duration); <b>USE</b> for resources (utilisation, saturation, errors).</li>
+<li>Latency as histograms; alert on p99, never averages.</li>
+<li>OpenTelemetry traces with W3C <code>traceparent</code> propagated through HTTP, Kafka headers and async executors (MDC).</li>
+<li>SLO + error budget turns reliability into a product decision.</li></ul></div>
+<div class="card"><h3>Security</h3><ul>
+<li>AuthN: OIDC for users, OAuth2 client credentials or mTLS for services.</li>
+<li>JWT: short expiry, verify <code>alg</code>, <code>aud</code>, <code>iss</code>; revocation needs a denylist or short TTL + refresh.</li>
+<li>AuthZ at the object level — <span class="y">BOLA</span> is the top API risk: always check the caller owns <code>/orders/{id}</code>.</li>
+<li>Secrets in a vault, rotated; never in images or env dumps.</li></ul></div>
+<div class="card"><h3>Delivery</h3><ul>
+<li>Kubernetes: readiness gates traffic, liveness restarts; don't point liveness at the database.</li>
+<li>Canary with automated rollback on SLO burn.</li>
+<li>Schema changes as expand → migrate → contract, so old and new code run together.</li>
+<li>Feature flags decouple deploy from release.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band part alt" id="api"><div class="wrap">
+<h2>API design</h2>
+<p class="lede">An API is a contract you can't take back. Lead-level design is mostly about evolution, failure semantics and what happens when a client retries.</p>
+
+<h3>HTTP method semantics</h3>
+<div class="tw"><table class="stack">
+<thead><tr><th>Method</th><th>Safe</th><th>Idempotent</th><th>Typical use</th><th>Success</th></tr></thead>
+<tbody>
+<tr><td>GET</td><td>Yes</td><td>Yes</td><td>Read a resource or collection; cacheable</td><td>200, 304</td></tr>
+<tr><td>POST</td><td>No</td><td class="y">No — add Idempotency-Key</td><td>Create, or trigger an action</td><td>201 + Location, 202</td></tr>
+<tr><td>PUT</td><td>No</td><td>Yes</td><td>Full replace at a known URI</td><td>200, 204</td></tr>
+<tr><td>PATCH</td><td>No</td><td>Not guaranteed</td><td>Partial update (JSON Merge Patch / JSON Patch)</td><td>200, 204</td></tr>
+<tr><td>DELETE</td><td>No</td><td>Yes</td><td>Remove; repeat returns 404 or 204 by policy</td><td>204</td></tr>
+</tbody></table></div>
+
+<div class="g2" style="margin-top:22px">
+<div class="card"><h4>Status codes that carry meaning</h4><ul>
+<li><b>400</b> malformed · <b>422</b> valid syntax, invalid business rule</li>
+<li><b>401</b> who are you? · <b>403</b> I know you, no</li>
+<li><b>404</b> also for resources the caller may not see (avoid leaking existence)</li>
+<li><b>409</b> state conflict · <b>412</b> ETag precondition failed</li>
+<li><b>429</b> + <code>Retry-After</code> · <b>503</b> shed load, retryable</li>
+<li><b>502/504</b> upstream failure / upstream timeout</li></ul></div>
+<div class="card"><h4>Resource modelling</h4><ul>
+<li>Nouns, plural collections: <code>/v1/orders/{id}/items</code>. Max two levels of nesting.</li>
+<li>Actions that aren't CRUD: sub-resource (<code>POST /orders/{id}/cancellation</code>) or custom verb (<code>POST /orders/{id}:cancel</code>, Google AIP style).</li>
+<li>Expose state machines explicitly: <code>status</code> with documented transitions.</li>
+<li>IDs are opaque strings with prefixes (<code>ord_…</code>) — never leak auto-increment counts.</li></ul></div>
+</div>
+
+<h3>Idempotency — the senior interview favourite</h3>
+<p>A client times out on <code>POST /payments</code>. Did the charge happen? Without idempotency the safe retry is impossible. The client sends a unique <code>Idempotency-Key</code>; the server stores key → request fingerprint → response, atomically with the business write.</p>
+<div class="code"><header><span>Spring Boot — idempotent create</span><button data-copy>Copy</button></header><pre>@PostMapping("/v1/payments")
+public ResponseEntity&lt;PaymentDto&gt; create(@RequestHeader("Idempotency-Key") String key,
+                                         @RequestBody @Valid CreatePayment req,
+                                         Principal user) {
+  String scoped = user.getName() + ":" + key;           // keys are per client
+  String fp = sha256(canonicalJson(req));
+
+  // 1. Claim the key atomically (unique constraint on scoped key)
+  Optional&lt;IdemRecord&gt; prior = idem.tryInsert(scoped, fp, Status.IN_PROGRESS);
+  if (prior.isPresent()) {
+    IdemRecord r = prior.get();
+    if (!r.fingerprint().equals(fp)) throw new UnprocessableEntity("key reused with a different body");
+    if (r.status() == Status.IN_PROGRESS) throw new Conflict("original request still running"); // 409
+    return r.storedResponse();                         // replay the exact original response
+  }
+  // 2. Business write and stored response commit in ONE transaction
+  PaymentDto out = payments.createAndRecord(req, scoped);
+  return ResponseEntity.created(URI.create("/v1/payments/" + out.id())).body(out);
+}
+// Expire keys after ~24h. If the work calls a third party, pass the key downstream too.</pre></div>
+
+<h3>Pagination</h3>
+<div class="g3">
+<div class="card"><h4>Offset</h4><p>Simple, supports jump-to-page. <span class="y">O(offset)</span> scans and skipped or duplicated rows when data shifts. Fine for admin screens.</p></div>
+<div class="card"><h4>Keyset</h4><p>WHERE on the last seen sort key. Constant cost, stable under inserts. No random page access.</p></div>
+<div class="card"><h4>Opaque cursor</h4><p>Keyset encoded as base64 so you can change internals. Return <code>next_cursor</code> and <code>has_more</code>.</p></div>
+</div>
+<div class="code"><header><span>SQL — keyset pagination</span><button data-copy>Copy</button></header><pre>-- index: (tenant_id, created_at DESC, id DESC)
+SELECT id, created_at, amount
+FROM orders
+WHERE tenant_id = :tenant
+  AND (created_at, id) &lt; (:cursor_created_at, :cursor_id)   -- omit on first page
+ORDER BY created_at DESC, id DESC
+LIMIT 51;   -- ask for one extra row to compute has_more</pre></div>
+
+<div class="g2" style="margin-top:20px">
+<div class="card"><h4>Errors: RFC 9457 problem details</h4>
+<div class="code"><header><span>HTTP response</span><button data-copy>Copy</button></header><pre>HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+
+{
+  "type": "https://api.example.com/errors/insufficient-funds",
+  "title": "Insufficient funds",
+  "status": 422,
+  "detail": "Balance 30.00 INR is less than charge 120.00 INR.",
+  "instance": "/v1/payments",
+  "traceId": "4bf92f3577b34da6",
+  "errors": [{ "field": "amount", "code": "exceeds_balance" }]
+}</pre></div>
+<p class="note">Machine-readable <code>type</code> and codes; humans read <code>detail</code>. Never leak stack traces.</p></div>
+<div class="card"><h4>Concurrency and evolution</h4><ul>
+<li><b>Optimistic concurrency</b>: return <code>ETag</code>; client sends <code>If-Match</code>; mismatch → 412.</li>
+<li><b>Additive changes are safe</b>: new optional fields, new endpoints, new enum values only if clients were told to tolerate unknowns.</li>
+<li><b>Breaking</b>: removing or renaming fields, changing types, tightening validation, changing defaults or error codes.</li>
+<li><b>Versioning</b>: URI major version (<code>/v1</code>) is the pragmatic default; Stripe-style dated versions pinned per account with response transformers scale best.</li>
+<li><b>Deprecation</b>: <code>Deprecation</code> and <code>Sunset</code> (RFC 8594) headers, usage dashboards per client, then brownouts.</li>
+<li><b>Long-running work</b>: <code>202 Accepted</code> + <code>Location: /operations/{id}</code> to poll, or a webhook.</li></ul></div>
+</div>
+
+<h3>Choosing the interface style</h3>
+<div class="tw"><table class="stack">
+<thead><tr><th>Style</th><th>Best for</th><th>Strength</th><th>Watch out</th></tr></thead>
+<tbody>
+<tr><td>REST / JSON</td><td>Public and partner APIs</td><td>Universal, cacheable, debuggable</td><td>Over/under-fetching; chatty mobile clients</td></tr>
+<tr><td>gRPC</td><td>Internal service-to-service</td><td>Protobuf contracts, HTTP/2 streaming, deadlines built in</td><td>Browser needs gRPC-Web; L7 load balancing required</td></tr>
+<tr><td>GraphQL</td><td>Many clients over one graph (BFF)</td><td>Client picks fields; one round trip</td><td>N+1 (use DataLoader), query cost limits, caching harder</td></tr>
+<tr><td>WebSocket</td><td>Bidirectional real time (chat, trading)</td><td>Low latency both ways</td><td>Sticky connections, reconnection, fan-out infra</td></tr>
+<tr><td>SSE</td><td>Server push, LLM token streams</td><td>Plain HTTP, auto-reconnect</td><td>One direction; proxy buffering</td></tr>
+<tr><td>Webhooks</td><td>Notify partners of events</td><td>No polling</td><td>Sign payloads, retry with backoff, receivers must dedupe</td></tr>
+</tbody></table></div>
+
+<div class="g2" style="margin-top:20px">
+<div class="card"><h4>Webhook security</h4>
+<div class="code"><header><span>Java — verify a signed webhook</span><button data-copy>Copy</button></header><pre>boolean verify(String body, String header, byte[] secret) throws Exception {
+  Map&lt;String, String&gt; p = parse(header);          // "t=1733990400,v1=ab12..."
+  long ts = Long.parseLong(p.get("t"));
+  if (Math.abs(Instant.now().getEpochSecond() - ts) &gt; 300) return false; // replay window
+  Mac mac = Mac.getInstance("HmacSHA256");
+  mac.init(new SecretKeySpec(secret, "HmacSHA256"));
+  byte[] expected = mac.doFinal((ts + "." + body).getBytes(UTF_8));
+  return MessageDigest.isEqual(expected, HexFormat.of().parseHex(p.get("v1"))); // constant time
+}</pre></div></div>
+<div class="card"><h4>Production checklist for any endpoint</h4><ul>
+<li>AuthN, object-level AuthZ, tenant scoping in every query</li>
+<li>Input limits: body size, page size max, string lengths</li>
+<li>Idempotency for every non-idempotent write</li>
+<li>Rate limits per client with <code>RateLimit-*</code> headers</li>
+<li>Timeouts and deadlines; documented retry semantics</li>
+<li>Consistent errors, trace id in every response</li>
+<li>OpenAPI contract first, contract tests in CI</li>
+<li>Metrics per route and per client; audit log for writes</li></ul></div>
+</div>
+</div></section>
+
+<style>
+.mmread{position:relative;z-index:3;background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 18px;margin:18px 0 14px;display:grid;gap:2px;min-height:76px}
+.mmread b{font-size:18px;font-weight:600;color:var(--acc)}
+.mmread span{font-size:15px;opacity:.92}
+@media(min-width:900px){.mmread{position:sticky;top:58px}}
+.tree{position:relative;display:grid;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 20px}
+#mmlines{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.side{display:grid;gap:26px;align-content:space-around;position:relative;z-index:1}
+#mmroot{align-self:center;position:relative;z-index:1;background:var(--ink);color:var(--bg);border-radius:14px;padding:22px 24px;text-align:center;font-weight:600;font-size:22px;line-height:1.15;border:3px solid var(--acc)}
+#mmroot small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:4px}
+.br{background:var(--ink);color:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;font-weight:600;font-size:15px;cursor:pointer;min-height:44px;flex:none;max-width:11em;text-align:center;line-height:1.2}
+.br[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.lv{display:grid;gap:6px}
+.lf{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.chip{background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;min-height:38px;line-height:1.2;text-align:left}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:600}
+.tool{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--accs);color:var(--ink);white-space:nowrap}
+.tree[data-m=wide]{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 60px}
+.tree[data-m=wide] .cl{display:flex;align-items:center;gap:46px}
+.tree[data-m=wide] .cl.L{flex-direction:row-reverse}
+.tree[data-m=wide] .lv{flex:1}
+.tree[data-m=wide] .L .lf{flex-direction:row-reverse}
+.tree[data-m=mid]{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 40px}
+.tree[data-m=mid] .cl{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.tree[data-m=mid] .cl.L{align-items:flex-end}
+.tree[data-m=mid] .L .lv{padding-right:28px;justify-items:end}
+.tree[data-m=mid] .L .lf{justify-content:flex-end}
+.tree[data-m=mid] .R .lv{padding-left:28px}
+.tree[data-m=mid] .tool{display:none}
+.tree[data-m=narrow]{grid-template-columns:minmax(0,1fr);gap:24px;padding:18px 14px}
+.tree[data-m=narrow] #mmroot{justify-self:start;text-align:left;order:-1}
+.tree[data-m=narrow] .cl{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-left:36px}
+.tree[data-m=narrow] .lv{padding-left:30px;width:100%}
+</style>
+<section class="band part" id="mindmap"><div class="wrap">
+<h2>Backend mind map, end to end</h2>
+<p class="lede">The full learning tree in one view: fundamentals, languages, data, APIs, hosting and DevOps, plus the branches an SDE-3 or lead is expected to own — distributed systems, reliability, observability, the AI layer and leadership. Click any branch or leaf for notes and tools.</p>
+<div class="mmread" id="mmread" aria-live="polite"></div>
+<div class="tree" id="tree" data-m="mid">
+<svg id="mmlines" aria-hidden="true"></svg>
+<div class="side" id="mmL"></div>
+<div id="mmroot">Backend<small>end to end</small></div>
+<div class="side" id="mmR"></div>
+</div>
+</div></section>
+
+<style>
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:16px 0}
+.flow div{flex:1 1 150px;background:var(--bg);border:1px solid var(--line);padding:12px 14px;position:relative;margin:0 14px 10px 0;border-radius:10px}
+.flow div::after{content:"";position:absolute;right:-13px;top:50%;border:6px solid transparent;border-left-color:var(--acc)}
+.flow div:last-child::after{display:none}
+.flow b{display:block}.flow span{font-size:14px;color:var(--mute)}
+.flow div.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flow div.on span{color:var(--bg);opacity:.8}
+.steps{counter-reset:s;display:grid;gap:8px;margin:12px 0}
+.steps div{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:start}
+.steps div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--acc);color:#fff;font-weight:600;font-size:14px}
+.fan{display:grid;gap:6px;margin:12px 0}
+.fan div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:15px}
+.fan s{height:14px;background:var(--ink);border-radius:3px;display:block}
+.fan div:last-child s{background:var(--acc)}
+.fan b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<section class="band part alt" id="advanced"><div class="wrap">
+<h2>Advanced backend and AI</h2>
+<p class="lede">What separates a lead from a senior: patterns for scale and blast radius, and the new layer every backend team now owns — serving, grounding and guarding LLM features.</p>
+
+<h3>Advanced backend patterns</h3>
+<div class="g3">
+<div class="card"><h4>CQRS and event sourcing</h4><p>Store events as the source of truth; build read models as projections. Gains: audit, temporal queries, replay. Costs: eventual consistency on reads, event schema versioning (upcasters), snapshots for long streams. Use for ledgers and workflows, not CRUD.</p></div>
+<div class="card"><h4>Outbox + CDC</h4><p>The dual-write problem: DB commit and Kafka publish can't be atomic. Write the event to an <code>outbox</code> table in the same transaction; Debezium tails the WAL and publishes. Consumers dedupe on event id.</p></div>
+<div class="card"><h4>Sagas</h4><p>Long business transactions as local steps with compensations. <b>Orchestration</b> (Temporal, a coordinator) is easier to reason about; <b>choreography</b> (events) couples less but is hard to trace. Design compensations to be idempotent.</p></div>
+<div class="card"><h4>Cell-based architecture</h4><p>Split the fleet into independent cells, each with its own data, routed by tenant. A bad deploy or poison tenant hurts one cell. Add shuffle sharding so two tenants rarely share all the same cells.</p></div>
+<div class="card"><h4>Multi-region</h4><p>Active–passive: simple, RPO &gt; 0 with async replication. Active–active: low latency everywhere, but conflicting writes need ownership by region (home region per user), CRDTs, or a globally consistent store (Spanner-style). Keep data-residency rules in the routing layer.</p></div>
+<div class="card"><h4>Zero-downtime migrations</h4><p>Expand (add new column/table) → dual write → backfill in batches → verify → switch reads → stop old writes → contract. Every step is deployable and reversible on its own.</p></div>
+</div>
+
+<h3>Tail latency at fan-out</h3>
+<p>If each backend call is slow 1% of the time, a request that fans out to many backends is slow far more often. Chance at least one call is slow:</p>
+<div class="fan" id="fan"></div>
+<p class="note">1 − 0.99<sup>n</sup>. Remedies: hedged requests after the p95 delay, tied requests, fewer fan-out hops, partial results with timeouts.</p>
+
+<h3>LLM platform architecture</h3>
+<div class="flow">
+<div><b>Client</b><span>Chat UI or API caller; streams tokens</span></div>
+<div><b>API gateway</b><span>Auth, tenant, token-based rate limits</span></div>
+<div class="on"><b>LLM gateway</b><span>Routing, fallback, prompt versions, PII redaction, semantic cache</span></div>
+<div><b>Orchestrator</b><span>RAG retrieval, tool calls, agent loop with step limits</span></div>
+<div><b>Models</b><span>Hosted APIs or self-hosted on vLLM / TGI</span></div>
+<div><b>Evals &amp; traces</b><span>Every prompt, retrieval and output logged for offline scoring</span></div>
+</div>
+
+<div class="g2">
+<div class="card"><h4>RAG pipeline</h4>
+<b>Ingest</b>
+<div class="steps">
+<div><span>Parse sources (PDF, HTML, tickets) and keep metadata: tenant, ACL, source URL, updated time.</span></div>
+<div><span>Chunk by structure (headings) at a few hundred tokens with overlap.</span></div>
+<div><span>Embed; upsert into the vector index with metadata filters. Re-embed on model change.</span></div></div>
+<b>Query</b>
+<div class="steps">
+<div><span>Rewrite the query with conversation context.</span></div>
+<div><span>Hybrid retrieve: dense vectors + BM25, merged with reciprocal rank fusion.</span></div>
+<div><span>Rerank top ~50 with a cross-encoder; keep ~5–10.</span></div>
+<div><span>Generate with citations; refuse when context doesn't support an answer.</span></div></div></div>
+<div class="card"><h4>Vector index choices</h4>
+<div class="tw"><table>
+<thead><tr><th>Index</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td>Flat</td><td>Exact; fine below ~100k vectors</td></tr>
+<tr><td>HNSW</td><td>Best recall/latency; memory heavy, slow builds</td></tr>
+<tr><td>IVF</td><td>Cluster then probe; tune nprobe for recall</td></tr>
+<tr><td>PQ / DiskANN</td><td>Compressed or SSD-resident for billions</td></tr>
+</tbody></table></div>
+<p class="note">Postgres + pgvector is a strong default until scale or filtering demands a dedicated store. Enforce tenant ACLs as filters inside the search, not after it.</p></div>
+</div>
+
+<div class="g3" style="margin-top:18px">
+<div class="card"><h4>Serving metrics</h4><ul>
+<li><b>TTFT</b> — time to first token; users feel this.</li>
+<li><b>TPOT / ITL</b> — time per output token; sets reading speed.</li>
+<li>Throughput in tokens/s per GPU; cost per 1k requests.</li>
+<li>Quality: groundedness, answer relevance, retrieval recall@k.</li></ul></div>
+<div class="card"><h4>Inference internals</h4><ul>
+<li>KV cache makes decoding memory-bound; PagedAttention manages it in pages.</li>
+<li>Continuous batching admits new requests mid-batch.</li>
+<li>Prefix caching reuses shared system prompts.</li>
+<li>Quantisation and speculative decoding trade accuracy or compute for speed.</li></ul></div>
+<div class="card"><h4>Agents and tools</h4><ul>
+<li>Loop: model proposes a tool call → you validate and execute → result goes back as data.</li>
+<li>Tools are APIs: typed schemas, idempotent, least privilege, per-user credentials.</li>
+<li>Human approval for side effects; cap steps, tokens and wall time.</li>
+<li>MCP standardises how tools and context are exposed to models.</li></ul></div>
+<div class="card"><h4>Guardrails</h4><ul>
+<li>Prompt injection: content from documents or tools is untrusted; never let it grant permissions.</li>
+<li>Input/output filters for PII and policy; schema-validate structured output and retry on parse failure.</li>
+<li>Log redacted prompts; set data retention per tenant.</li></ul></div>
+<div class="card"><h4>Backend quirks of LLM calls</h4><ul>
+<li>Slow (seconds) and variable: async workers or streaming, long timeouts, no blind retries on side-effecting tool chains.</li>
+<li>Rate limit by tokens, not requests; reserve then settle actual usage.</li>
+<li>Exact cache by prompt hash; semantic cache by embedding similarity with a strict threshold.</li></ul></div>
+<div class="card"><h4>Evals as CI</h4><ul>
+<li>Golden datasets per feature; run on every prompt, model or retriever change.</li>
+<li>LLM-as-judge with rubrics, spot-checked by humans.</li>
+<li>Version prompts like code; canary new models on a traffic slice.</li></ul></div>
+</div>
+
+<div class="g2" style="margin-top:6px">
+<div class="code"><header><span>Spring WebFlux — stream tokens over SSE</span><button data-copy>Copy</button></header><pre>@GetMapping(value = "/v1/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+public Flux&lt;ServerSentEvent&lt;String&gt;&gt; stream(@RequestParam String q, Principal u) {
+  return quota.reserve(u, estimateTokens(q))                   // token-based limit
+      .thenMany(llm.streamCompletion(buildPrompt(q)))          // Flux&lt;String&gt; deltas
+      .map(d -&gt; ServerSentEvent.builder(d).event("delta").build())
+      .concatWith(Mono.just(ServerSentEvent.builder("").event("done").build()))
+      .timeout(Duration.ofSeconds(60))
+      .doFinally(sig -&gt; quota.settle(u));                      // charge real usage
+}
+// Behind nginx: X-Accel-Buffering: no, long read timeouts, periodic heartbeat comments.</pre></div>
+<div class="code"><header><span>Python — retrieval with hybrid search and rerank</span><button data-copy>Copy</button></header><pre>def answer(question, history, tenant):
+    q = rewrite(question, history)                    # resolve "it", expand acronyms
+    dense  = vectors.search(embed(q), k=50, filter={"tenant": tenant})
+    sparse = bm25.search(q, k=50, filter={"tenant": tenant})
+    cands  = rrf_merge(dense, sparse)                 # reciprocal rank fusion
+    top    = reranker.rank(q, cands)[:8]              # cross-encoder
+    ctx    = pack(top, budget_tokens=6000)            # dedupe, keep source ids
+    out    = llm.generate(SYSTEM, ctx, question, cite=True)
+    trace.log(q, top, out)                            # feeds recall@k / groundedness evals
+    return out</pre></div>
+</div>
+</div></section>
+
+<style>
+.kitgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.kitgrid{grid-template-columns:minmax(0,1fr)}}
+.tl{display:grid;gap:8px;margin:14px 0}
+.tl div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:12px;align-items:center}
+.tl s{display:block;height:22px;background:var(--ink);border-radius:4px}
+.tl div.hot s{background:var(--acc)}
+.tl b{text-align:right;font-weight:500}
+.tl p{grid-column:1/-1;margin:-4px 0 6px;font-size:14px;color:var(--mute)}
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.calc .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.calc label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+.calc input{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px;width:100%}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:16px}
+.out div{border-top:3px solid var(--ink);padding-top:8px}
+.out div.hot{border-color:var(--acc)}
+.out b{display:block;font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.out span{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.cards details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0}
+.cards summary{cursor:pointer;padding:14px 16px;font-weight:500;list-style:none;min-height:44px}
+.cards summary::-webkit-details-marker{display:none}
+.cards summary small{display:block;color:var(--acc);font-size:13px;font-weight:500;margin-bottom:4px}
+.cards details[open] summary{border-bottom:1px solid var(--line)}
+.cards details p{margin:0;padding:12px 16px 16px;font-size:15px}
+.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 24px;margin-top:10px}
+.ck label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ck input{width:20px;height:20px;margin-top:3px;accent-color:var(--acc);flex:none}
+.prog{display:flex;align-items:center;gap:14px;margin:10px 0}
+.prog .bar{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.prog b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;min-width:4em;text-align:right}
+</style>
+<section class="band part" id="kit"><div class="wrap">
+<h2>Interview kit</h2>
+<p class="lede">How to spend a 45-minute system design round, a capacity estimator for the numbers step, flashcards for recall and a checklist to track your prep.</p>
+
+<div class="kitgrid">
+<div>
+<h3>System design round, minute by minute</h3>
+<div class="tl" id="tl"></div>
+</div>
+<div>
+<h3>Capacity estimator</h3>
+<div class="calc">
+<div class="in">
+<label for="c-dau">Daily active users<input id="c-dau" type="number" min="0" value="20000000"></label>
+<label for="c-rpu">Requests per user per day<input id="c-rpu" type="number" min="0" value="30"></label>
+<label for="c-wr">Write share (%)<input id="c-wr" type="number" min="0" max="100" value="10"></label>
+<label for="c-pk">Peak multiplier<input id="c-pk" type="number" min="1" step="0.5" value="3"></label>
+<label for="c-kb">Stored per write (KB)<input id="c-kb" type="number" min="0" value="2"></label>
+<label for="c-yr">Retention (years)<input id="c-yr" type="number" min="0" value="3"></label>
+</div>
+<div class="out" id="cout"></div>
+<p class="note" style="margin-top:12px">A day has about 86,400 s — round to 100k in an interview. Sample inputs shown; edit them.</p>
+</div>
+</div>
+</div>
+
+<h3>What interviewers look for at SDE-3 and lead</h3>
+<div class="g3">
+<div class="card"><h4>Drive ambiguity</h4><p>Ask the questions that change the design (read/write ratio, consistency needs, scale, SLOs) and state assumptions out loud before drawing.</p></div>
+<div class="card"><h4>Name trade-offs</h4><p>For every choice say what you gave up and when you'd switch. "Kafka, because replay; SQS if we only need work distribution."</p></div>
+<div class="card"><h4>Go deep on one part</h4><p>Pick the riskiest component and walk failure modes, data model, hot paths and how you'd observe it in production.</p></div>
+<div class="card"><h4>Operate it</h4><p>Deploy strategy, migrations, SLOs, alerts, on-call runbooks, cost. Leads own the system after launch, not just the diagram.</p></div>
+<div class="card"><h4>Lead people</h4><p>Stories about RFCs you wrote, decisions you reversed, engineers you grew, incidents you commanded and cross-team conflicts you settled.</p></div>
+<div class="card"><h4>Tell stories with numbers</h4><p>"Cut p99 from 900 ms to 180 ms by moving to keyset pagination and a covering index" beats "improved performance".</p></div>
+</div>
+
+<h3>Flashcards</h3>
+<div class="chips" id="chips"></div>
+<div class="cards" id="cards"></div>
+
+<h3>Prep checklist</h3>
+<div class="prog"><div class="bar"><i id="pbar"></i></div><b id="pnum">0/0</b></div>
+<div class="ck" id="ck"></div>
+<p class="note">Your ticks are saved in this browser only.</p>
+</div></section>
+
+<style>
+footer{background:var(--ink);color:var(--bg)}
+footer p{margin:0;max-width:none}
+</style>
+<footer class="band"><div class="wrap"><p>Figures marked "about" are order-of-magnitude guides for interviews, not benchmarks. Verify product-specific behaviour against current docs for the versions you use.</p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Request journey */
+const stops=[
+{n:'Client',ms:0,w:'App builds the request, reuses pooled connections, may serve from local cache.',f:'Retry storms when clients retry without jitter; stale local caches.',a:'Who generates the idempotency key? How do mobile clients behave on flaky networks?'},
+{n:'DNS',ms:20,w:'Resolver turns a name into an IP; GeoDNS or latency routing picks a region.',f:'Long TTLs slow failover; resolver caching ignores your TTL.',a:'How do you fail over a region in minutes, not hours?'},
+{n:'TLS',ms:30,w:'TCP handshake, then TLS 1.3 (1 RTT; 0-RTT on resumption). HTTP/3 merges both over QUIC.',f:'Expired certs; 0-RTT data is replayable, so only allow it for idempotent requests.',a:'Where do you terminate TLS, and do you need mTLS inside?'},
+{n:'CDN',ms:10,w:'Edge serves static and cacheable API responses; WAF and DDoS filtering.',f:'Cache key mistakes leak one user’s data to another; purge lag.',a:'Which API responses can be cached at the edge, and with which Vary headers?'},
+{n:'Load balancer',ms:2,w:'L4 spreads TCP; L7 routes by path/header, health-checks, drains instances.',f:'Uneven load with long-lived connections; health checks that are too shallow or too deep.',a:'Round robin vs least-connections vs power-of-two choices?'},
+{n:'Gateway',ms:5,w:'Auth, rate limiting, request validation, routing, versioning, request ids.',f:'Becomes a shared choke point; a slow auth call adds to every request.',a:'Gateway vs service mesh: what goes where?'},
+{n:'Service',ms:60,w:'Business logic: validation, orchestration of calls, transactions.',f:'Thread-pool exhaustion behind a slow dependency; N+1 calls; GC pauses.',a:'Size the thread pool and connection pool for 3k rps at 40 ms.'},
+{n:'Cache',ms:1,w:'Redis or in-process cache absorbs hot reads.',f:'Stampede on expiry; hot keys on one shard; inconsistent invalidation.',a:'How do you keep cache and DB consistent on writes?'},
+{n:'Database',ms:15,w:'Index lookup, row locks or MVCC snapshot, WAL fsync on commit.',f:'Missing index, lock contention, replica lag, connection limits.',a:'Which isolation level, and which anomaly are you accepting?'},
+{n:'Queue',ms:3,w:'Publish an event (via outbox) for async work; response returns now.',f:'Dual-write inconsistency; consumer lag; poison messages.',a:'How do you guarantee the event is published iff the transaction committed?'},
+{n:'Workers',ms:0,w:'Consumers send email, update search, call partners, build projections.',f:'Duplicate processing; ordering breaks across partitions; DLQ nobody watches.',a:'Make the consumer idempotent and observable.'}
+];
+const st=$('#stops');
+st.innerHTML=stops.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="false"><i></i><span>${s.n}</span><em>${i>8?'async':'+'+s.ms+' ms'}</em></button>`).join('');
+function pick(i){
+  const s=stops[i];
+  let c=0;for(let k=0;k<=Math.min(i,8);k++)c+=stops[k].ms;
+  $('#cum').innerHTML=c+'<small> ms</small>';
+  $('#snm').textContent=s.n;
+  $('#sdl').innerHTML=`<dt>What happens</dt><dd>${s.w}</dd><dt>What breaks</dt><dd>${s.f}</dd><dt>Interviewer asks</dt><dd>${s.a}</dd>`;
+  st.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
+}
+st.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
+pick(6);
+
+/* Latency bars */
+const lat=[
+['L1 cache reference',0.5],['Main memory reference',100],['Compress 1 KB (fast codec)',2000],['Send 1 KB over 10 Gbps',1000],
+['SSD random read',100000],['Round trip in one datacenter',500000],['Read 1 MB sequentially from SSD',1000000],
+['HDD seek',10000000],['Round trip India to US East',200000000,1]];
+const fmt=ns=>ns<1000?ns+' ns':ns<1e6?(ns/1e3)+' µs':ns<1e9?(ns/1e6)+' ms':(ns/1e9)+' s';
+$('#lat').innerHTML=lat.map(([l,ns,h])=>{const w=Math.max(2,(Math.log10(ns)+1)/10*100);return `<div class="${h?'hot':''}"><span>${l}</span><s style="width:${w.toFixed(1)}%"></s><b>${fmt(ns)}</b></div>`}).join('');
+
+/* Fan-out */
+$('#fan').innerHTML=[1,10,50,100].map(n=>{const p=(1-0.99**n)*100;return `<div><span>${n} call${n>1?'s':''}</span><s style="width:${Math.max(1,p).toFixed(1)}%"></s><b>${p.toFixed(0)}%</b></div>`}).join('');
+
+/* Mind map */
+const mm=[
+['Fundamentals','L',[['What is backend','Server-side logic, data and integrations behind every UI'],['Backend vs frontend','UI rendering in the client; rules, data and security on the server'],['Client–server','Request/response, stateless servers, sessions held elsewhere'],['HTTP basics','Methods, headers, status codes, cookies, caching headers'],['DNS & hosting','Names to IPs, TTLs, where your code actually runs'],['OS & networking','Processes, threads, sockets, TCP/IP, file descriptors'],['Data structures & algorithms','Hash maps, trees, heaps, queues behind every system'],['Git & Linux','Branching, rebasing, shell, processes, logs']]],
+['Languages','L',[['Java','JVM, huge ecosystem, virtual threads since Java 21',['Spring Boot','Quarkus']],['Go','Goroutines, small static binaries, great for infra',['Gin','gRPC-Go']],['Python','Fastest path to AI/ML; GIL limits CPU-bound threads',['FastAPI','Django']],['JavaScript / TS','Single event loop, shared types with the frontend',['Node.js','NestJS']],['C#','.NET, strong async/await story',['ASP.NET Core']],['Rust','Memory safety without GC, predictable latency',['Axum','Tokio']],['Kotlin','JVM with coroutines and null safety',['Ktor','Spring']]]],
+['Databases & data','L',[['SQL','Relational, ACID, joins; default choice',['PostgreSQL','MySQL']],['NoSQL','Key-value, document, wide-column for scale or flexible shape',['MongoDB','Cassandra','DynamoDB']],['NewSQL','Distributed SQL with strong consistency',['CockroachDB','Spanner','TiDB']],['Queries & indexes','Composite order, covering indexes, EXPLAIN ANALYZE'],['ORMs','Productivity; watch N+1 and lazy loading',['Hibernate','SQLAlchemy','Sequelize']],['Transactions','Isolation levels, MVCC, locking, write skew'],['Replication & sharding','Lag, failover, shard keys, resharding'],['Search','Inverted indexes, relevance, near-real-time',['Elasticsearch','OpenSearch']],['Time series & analytics','Columnar stores for metrics and OLAP',['ClickHouse','TimescaleDB']],['Graph','Relationship-heavy queries',['Neo4j']],['Object storage','Blobs, presigned URLs, lifecycle rules',['S3','GCS']]]],
+['Caching','L',[['In-memory stores','Redis for data structures and persistence; Memcached for simple multithreaded KV',['Redis','Memcached']],['Local cache','In-process for the hottest keys',['Caffeine']],['Patterns','Cache-aside, read/write-through, write-behind'],['Stampede & hot keys','Single-flight, early refresh, key salting'],['HTTP caching','Cache-Control, ETag, CDN edge caching']]],
+['Async & events','L',[['Message brokers','Logs for replay and ordering; queues for work distribution',['Kafka','RabbitMQ','SQS']],['Delivery semantics','At-least-once plus idempotent consumers'],['Outbox & CDC','Atomic state change and event publish',['Debezium']],['Workflows & sagas','Durable multi-step processes with compensations',['Temporal']],['DLQ & replay','Poison messages, alerting, replay tooling']]],
+['Distributed systems','L',[['CAP / PACELC','During partitions pick C or A; otherwise latency vs consistency'],['Consistency models','Linearizable, causal, read-your-writes, eventual'],['Consensus','Leader election and replicated logs',['Raft','etcd','ZooKeeper']],['Time & ordering','Lamport, vector and hybrid logical clocks'],['Locks & leases','Fencing tokens; prefer conditional writes'],['Quorums','R + W > N for leaderless stores'],['Consistent hashing','Virtual nodes limit data movement'],['Idempotency','The cheapest path to correctness']]],
+['Security','L',[['Authentication','Who is calling: users via OIDC, services via mTLS or client credentials',['JWT','OAuth 2.0','OIDC','API keys']],['Authorization','RBAC, ABAC, relationship-based (Zanzibar-style)',['OpenFGA','Spring Security']],['OWASP API Top 10','BOLA first: check object ownership on every request'],['Secrets','Never in code or images; rotate',['Vault','KMS']],['Multi-tenancy','Tenant scoping in every query, row-level security'],['Encryption','TLS in transit, KMS envelope encryption at rest'],['Input safety','SQL injection, SSRF, mass assignment, deserialization'],['Audit & compliance','Immutable audit logs, data retention, PII handling']]],
+['Architecture','L',[['Monolith first','Modular monolith with strict module boundaries'],['Microservices','Split for independent scaling, deploys or team ownership'],['Event-driven','Services react to events; loose coupling, harder tracing'],['Hexagonal / clean','Domain core isolated from frameworks and I/O'],['DDD','Bounded contexts, aggregates, ubiquitous language'],['Design patterns','Strategy, factory, decorator, CQRS, repository'],['BFF','Backend for frontend per client type']]],
+['Testing','L',[['Unit','Fast, isolated, pure domain logic',['JUnit 5','Mockito']],['Integration','Real DB and broker in containers',['Testcontainers']],['Contract','Consumer-driven contracts between services',['Pact','Spring Cloud Contract']],['Load & stress','Find the knee of the latency curve before users do',['k6','Gatling','JMeter']],['End to end','A few critical journeys only'],['Mutation & coverage','Measure test quality, not just lines',['PIT','JaCoCo']]]],
+['Performance','R',[['Profiling first','Measure before optimising; flame graphs'],['JVM tuning','Heap sizing, G1 vs ZGC, GC logs, allocation rate',['G1','ZGC']],['Pools','DB connection, HTTP client and thread pool sizing',['HikariCP']],['Query performance','N+1, batching, covering indexes, read replicas'],['Async & batching','Batch writes, async I/O, parallel fan-out with limits'],['Payload & protocol','Compression, protobuf, HTTP/2, pagination']]],
+['APIs & web services','R',[['Types of APIs','Resource APIs, legacy XML contracts, typed RPC, client-shaped queries',['REST','SOAP','gRPC','GraphQL']],['Real-time','Bidirectional, server push and event callbacks',['WebSocket','SSE','Webhooks']],['Design rules','Idempotency keys, cursor pagination, versioning, problem+json errors'],['Contracts','Contract-first, codegen, contract tests',['OpenAPI','Protobuf']],['API gateway','Auth, quotas, routing at the edge of your services',['Kong','Spring Cloud Gateway']],['Errors & status codes','RFC 9457 problem details, 4xx vs 5xx semantics'],['Docs & SDKs','Reference docs, examples, generated clients',['Swagger UI','Postman']]]],
+['Traffic & networking','R',[['HTTP/1.1, 2, 3','Keep-alive, multiplexing, QUIC removes TCP head-of-line blocking'],['Load balancing','L4 vs L7; round robin, least-conn, power of two choices',['HAProxy','Envoy','AWS ALB']],['Service mesh','mTLS, retries and traffic splitting outside app code',['Istio','Linkerd']],['Rate limiting','Token bucket per client, tenant and globally'],['CDN','Static assets and cacheable APIs at the edge',['CloudFront','Cloudflare']],['TLS & mTLS','Termination, cert rotation, service identity',['cert-manager']],['DNS routing','GeoDNS, latency and failover routing',['Route 53']]]],
+['Servers & hosting','R',[['Cloud','Managed compute, storage and databases',['AWS','Azure','GCP']],['Web servers','Reverse proxy, TLS termination, static files',['Nginx','Apache']],['Containers','Immutable, reproducible images',['Docker']],['Orchestration','Scheduling, probes, autoscaling, rollouts',['Kubernetes']],['Serverless','Pay per call; cold starts and limits',['Lambda','Cloud Run']],['Managed data','Let the cloud run databases and brokers',['RDS','ElastiCache','MSK']],['Cost control','Right-sizing, autoscaling, cost per request']]],
+['DevOps & deployment','R',[['CI/CD','Build, test and ship on every merge',['GitHub Actions','Jenkins','GitLab CI']],['Infrastructure as code','Reviewable, repeatable environments',['Terraform','Ansible','Pulumi']],['Release strategies','Blue/green, canary, automated rollback on SLO burn'],['DB migrations','Versioned, expand-and-contract',['Flyway','Liquibase']],['Feature flags','Decouple deploy from release; kill switches',['LaunchDarkly','Unleash']],['GitOps','Cluster state from Git',['Argo CD','Flux']],['Artifact & image security','Scanning, signing, SBOMs',['Trivy','Sigstore']]]],
+['Reliability','R',[['Timeouts & retries','Deadlines across hops; backoff with jitter and budgets',['Resilience4j']],['Circuit breakers','Fail fast, probe in half-open'],['Bulkheads & shedding','Isolate pools; reject early under overload'],['DR & chaos','Backups you have restored, region failover drills'],['SLOs','Error budgets drive launch vs fix decisions'],['Graceful degradation','Serve stale or partial results instead of failing'],['Hedged requests','Cut tail latency on fan-out']]],
+['Observability','R',[['Metrics','RED and USE, histograms, cardinality limits',['Prometheus','Grafana']],['Logs','Structured, correlated by trace id',['ELK','Loki']],['Tracing','Context propagation across HTTP, Kafka and async code',['OpenTelemetry','Jaeger']],['Profiling','CPU, allocation and lock profiles in production',['JFR','async-profiler']],['Alerting','Page on symptoms and burn rates, not causes',['Alertmanager','PagerDuty']],['Dashboards','Golden signals per service, per dependency']]],
+['AI layer','R',[['LLM gateway','Routing, fallback, token-based rate limits, cost per tenant'],['RAG','Chunk, embed, hybrid retrieve, rerank, cite',['pgvector','Embeddings']],['Agents & tools','Typed, least-privilege tools; approval for side effects',['MCP']],['Model serving','KV cache, continuous batching, TTFT and TPOT',['vLLM']],['Evals','Golden sets and judges in CI for every prompt or model change'],['Guardrails','Prompt-injection defence, PII filters, schema validation'],['Frameworks','Orchestration and observability for LLM apps',['LangChain','LlamaIndex','Spring AI']],['Semantic cache','Embedding-similarity cache with strict thresholds']]],
+['Leadership','R',[['Design docs','RFCs with alternatives; ADRs for decisions'],['Incidents','Incident command and blameless postmortems'],['Tech debt','Make it visible, budget it, tie it to outcomes'],['Mentoring','Delegate ownership, review for growth'],['Alignment','Roadmaps, cross-team contracts, saying no'],['Hiring','Structured interviews, calibrated bar'],['Estimation','Ranges, risks and milestones, not single dates']]]
+];
+const tree=$('#tree'),lines=$('#mmlines'),rd=$('#mmread');
+const col={L:'',R:''};
+mm.forEach(([n,side,ls],i)=>{
+  col[side]+=`<div class="cl ${side}" data-b="${i}"><button type="button" class="br" data-b="${i}" aria-pressed="false">${esc(n)}</button><div class="lv">${ls.map(([t,d,tools],j)=>`<div class="lf"><button type="button" class="chip" data-b="${i}" data-j="${j}" aria-pressed="false">${esc(t)}</button>${(tools||[]).map(x=>`<span class="tool">${esc(x)}</span>`).join('')}</div>`).join('')}</div></div>`;
+});
+$('#mmL').innerHTML=col.L;$('#mmR').innerHTML=col.R;
+let selB=7,selJ=0;
+function drawMM(){
+  const W=tree.clientWidth;if(!W)return;
+  const m=W>=1060?'wide':W>=640?'mid':'narrow';
+  if(tree.dataset.m!==m)tree.dataset.m=m;
+  const box=tree.getBoundingClientRect(),h=tree.scrollHeight;
+  lines.setAttribute('width',W);lines.setAttribute('height',h);lines.setAttribute('viewBox',`0 0 ${W} ${h}`);
+  const R=el=>{const r=el.getBoundingClientRect();return{l:r.left-box.left,r:r.right-box.left,t:r.top-box.top,b:r.bottom-box.top,cy:(r.top+r.bottom)/2-box.top}};
+  const cv=(x1,y1,x2,y2)=>{const mx=(x1+x2)/2;return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`};
+  const root=R($('#mmroot'));let s='',s2='';
+  const add=(d,on)=>{const p=`<path d="${d}" fill="none" stroke="${on?'var(--acc)':'var(--mute)'}" stroke-width="${on?2.5:1.3}"${on?'':' stroke-dasharray="5 5"'}/>`;if(on)s2+=p;else s+=p};
+  tree.querySelectorAll('.cl').forEach(cl=>{
+    const i=+cl.dataset.b,on=i===selB,br=R(cl.querySelector('.br')),L=cl.classList.contains('L');
+    if(m==='narrow')add(`M${root.l+18},${root.b} V${br.cy} H${br.l}`,on);
+    else add(cv(L?root.l:root.r,root.cy,L?br.r:br.l,br.cy),on);
+    cl.querySelectorAll('.chip').forEach(c=>{
+      const k=R(c),hit=on&&(selJ<0||+c.dataset.j===selJ);
+      if(m==='wide')add(cv(L?br.l:br.r,br.cy,L?k.r:k.l,k.cy),hit);
+      else if(m==='mid')add(L?`M${br.r-14},${br.b} V${k.cy} H${k.r}`:`M${br.l+14},${br.b} V${k.cy} H${k.l}`,hit);
+      else add(`M${br.l+14},${br.b} V${k.cy} H${k.l}`,hit);
+    });
+  });
+  lines.innerHTML=s+s2;
+}
+function readMM(){
+  const [n,,ls]=mm[selB];
+  if(selJ<0)rd.innerHTML=`<b>${esc(n)}</b><span>${ls.map(l=>esc(l[0])).join(' · ')}</span>`;
+  else{const [t,d,tools]=ls[selJ];rd.innerHTML=`<b>${esc(n)} › ${esc(t)}</b><span>${esc(d)}${tools&&tools.length?'. Tools: '+tools.map(esc).join(', '):''}</span>`}
+  tree.querySelectorAll('.br').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===selB));
+  tree.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.b===selB&&+c.dataset.j===selJ));
+  drawMM();
+}
+tree.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selB=+b.dataset.b;selJ=b.dataset.j!=null?+b.dataset.j:-1;readMM()});
+const treeRO=new ResizeObserver(drawMM);treeRO.observe(tree);
+if(document.fonts)document.fonts.ready.then(drawMM);
+readMM();
+
+/* Timeline */
+const tl=[['Requirements',5,'Functional scope, non-functional: scale, latency, consistency, availability.'],['Estimates',3,'QPS, storage, bandwidth — use the estimator.'],['API',5,'Core endpoints, idempotency, pagination.'],['Data model',5,'Entities, access patterns, store choice, shard key.'],['High-level design',10,'Boxes and arrows for the main read and write paths.',1],['Deep dives',12,'The riskiest parts: hot keys, consistency, failure modes.',1],['Wrap-up',5,'Bottlenecks, monitoring, what you would do next.']];
+$('#tl').innerHTML=tl.map(([n,m,d,h])=>`<div class="${h?'hot':''}"><span>${n}</span><s style="width:${m/12*100}%"></s><b>${m} min</b><p>${d}</p></div>`).join('');
+
+/* Calculator */
+const ids=['dau','rpu','wr','pk','kb','yr'];
+const num=x=>{if(x>=1e12)return (x/1e12).toFixed(1)+' T';if(x>=1e9)return (x/1e9).toFixed(1)+' B';if(x>=1e6)return (x/1e6).toFixed(1)+' M';if(x>=1e3)return (x/1e3).toFixed(1)+' k';return x.toFixed(0)};
+const bytes=b=>{const u=['B','KB','MB','GB','TB','PB','EB'];let i=0;while(b>=1000&&i<u.length-1){b/=1000;i++}return b.toFixed(b<10?1:0)+' '+u[i]};
+function calc(){
+  const v={};ids.forEach(k=>{v[k]=Math.max(0,parseFloat($('#c-'+k).value)||0)});
+  const day=v.dau*v.rpu,avg=day/86400,peak=avg*Math.max(1,v.pk),wq=avg*v.wr/100,rq=avg-wq;
+  const perDay=day*v.wr/100*v.kb*1000,total=perDay*365*v.yr;
+  $('#cout').innerHTML=[['Average QPS',num(avg)],['Peak QPS',num(peak),1],['Read QPS',num(rq)],['Write QPS',num(wq)],['New data per day',bytes(perDay)],['Stored over retention',bytes(total),1]].map(([l,x,h])=>`<div class="${h?'hot':''}"><b>${x}</b><span>${l}</span></div>`).join('');
+  try{localStorage.setItem('bsp-calc',JSON.stringify(v))}catch(e){}
+}
+try{const s=JSON.parse(localStorage.getItem('bsp-calc')||'null');if(s)ids.forEach(k=>{if(s[k]!=null)$('#c-'+k).value=s[k]})}catch(e){}
+ids.forEach(k=>$('#c-'+k).addEventListener('input',calc));calc();
+
+/* Flashcards */
+const fc=[
+['Principles','Why does a 200 ms cross-region call matter more than slow code?','It costs about two million main-memory reads. Remove remote hops from the hot path, batch calls, colocate data with compute, and parallelise unavoidable calls.'],
+['Principles','Size a thread pool for 3,000 rps at 40 ms per request.','Little’s law: 3,000 × 0.04 = 120 concurrent requests. Add headroom (~30%) per instance count, and size DB connection pools separately — they are usually the real limit.'],
+['Principles','What is write skew and how do you prevent it?','Two transactions read the same condition, then write different rows, together breaking an invariant. Snapshot isolation allows it. Fix with SERIALIZABLE, SELECT FOR UPDATE on the rows read, or a constraint that materialises the conflict.'],
+['Principles','When would you choose an LSM-based store over Postgres?','Write-heavy, append-mostly workloads at very high volume with simple key access (events, time series, messaging). You accept read amplification, compaction tuning and weaker query flexibility.'],
+['Principles','Why are distributed locks dangerous?','A holder can pause (GC, network) past its lease and keep writing. Use fencing tokens checked by the storage layer, or avoid locks with idempotent operations and conditional writes.'],
+['Principles','How do you keep cache and DB consistent?','Write DB first, then delete the cache key (not set). Short TTLs bound staleness. For strictness, invalidate via CDC from the WAL, or use versioned keys.'],
+['API','How do you make POST /payments safe to retry?','Client-generated Idempotency-Key, scoped per client, stored with a request fingerprint and the response in the same transaction as the payment. Replays return the stored response; key reuse with a different body is rejected.'],
+['API','Offset or cursor pagination for a feed?','Cursor (keyset): constant cost and stable under inserts. Encode the last (created_at, id) as an opaque cursor; index matches the sort.'],
+['API','Which changes break clients?','Removing or renaming fields, changing types or meanings, new required inputs, tighter validation, new error codes for old cases, and new enum values if clients don’t tolerate unknowns.'],
+['API','How do you handle a 10-minute export request?','202 Accepted with Location to an operation resource; client polls or receives a webhook; result is a signed, expiring download URL.'],
+['API','How do you stop lost updates on PUT?','Optimistic concurrency: ETag from a version column, If-Match on write, 412 on mismatch.'],
+['API','REST, gRPC or GraphQL for internal service calls?','gRPC: typed contracts, HTTP/2, streaming, deadlines and codegen. REST for public APIs; GraphQL as a BFF when many clients need different shapes.'],
+['Distributed','Explain exactly-once in Kafka.','Idempotent producers + transactions give exactly-once within Kafka read-process-write. Side effects outside Kafka still need idempotent consumers keyed by event id.'],
+['Distributed','How do you publish an event only if the DB commit succeeded?','Transactional outbox: write the event row in the same transaction; a relay or CDC (Debezium) publishes it. At-least-once, so consumers dedupe.'],
+['Distributed','Design a saga for order → payment → inventory.','Steps with compensations (refund, release stock). Prefer orchestration with a durable workflow engine for visibility; every step and compensation idempotent; timeouts per step.'],
+['Distributed','A partition key is hot. What now?','Confirm with metrics, then salt the key into N sub-keys and aggregate on read, cache hot reads, or split that tenant into its own partition or cell.'],
+['Reliability','Why can retries take down a system?','Each layer retrying multiplies load (3 layers × 3 retries = 27×). Retry at one layer, with jitter, budgets and circuit breakers, and only for idempotent calls.'],
+['Reliability','What is an error budget used for?','The allowed unreliability under the SLO. When burning fast, freeze risky launches and fix reliability; when healthy, ship faster.'],
+['Reliability','p99 is fine per service but bad end to end. Why?','Fan-out: with 100 parallel calls each slow 1% of the time, about 63% of requests hit a slow call. Use hedged requests, reduce fan-out, return partial results.'],
+['AI','How do you rate limit an LLM endpoint?','By tokens, not requests: reserve estimated tokens up front, settle with actual usage after streaming, per user and per tenant, plus a global ceiling to protect provider quotas.'],
+['AI','Your RAG answers are wrong. How do you debug?','Split retrieval from generation. Check recall@k on a labelled set; if retrieval misses, fix chunking, hybrid search or reranking. If retrieval is right, fix prompt, context ordering or model.'],
+['AI','How do you defend an agent against prompt injection?','Treat retrieved and tool content as data. Least-privilege tools with the user’s own permissions, human approval for side effects, output validation, and no secrets in context.'],
+['AI','Why is semantic caching risky?','Similar questions can need different answers (different user, date or account). Scope by tenant and user, use strict similarity thresholds, and skip caching personalised or time-sensitive prompts.'],
+['AI','TTFT is high. Where do you look?','Queueing at the model server, long prompts (prefill cost), cold starts, retrieval latency before the call, and proxy buffering on the stream.'],
+['Lead','Tell me about a decision you got wrong.','Pick a real technical call, show the signal you missed, how you detected it, how you reversed it safely, and the process change you made so others benefit.'],
+['Lead','Monolith or microservices for a new product?','Usually a modular monolith with clear module boundaries; split out services when a module needs independent scaling, deployment cadence or team ownership.']
+];
+const topics=['All',...new Set(fc.map(f=>f[0]))];
+let topic='All';
+function renderFc(){
+  $('#chips').innerHTML=topics.map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===topic}">${t}</button>`).join('');
+  $('#cards').innerHTML=fc.filter(f=>topic==='All'||f[0]===topic).map(([t,q,a])=>`<details><summary><small>${t}</small>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){topic=b.dataset.t;renderFc()}});
+renderFc();
+
+/* Checklist */
+const ck=['Explain the full request path from DNS to DB','Recite latency numbers and use them in designs','Isolation levels and their anomalies','Index design with EXPLAIN plans','Replication lag and read-your-writes','Sharding and consistent hashing','Cache patterns and stampede control','Kafka partitions, consumer groups, delivery semantics','Outbox, CDC and sagas','CAP, PACELC and consistency models','Raft at a whiteboard level','Timeouts, retries, circuit breakers, bulkheads','Rate limiter design (token bucket in Redis)','Idempotent API design','Pagination, versioning, error contracts','REST vs gRPC vs GraphQL trade-offs','OAuth2 / OIDC flows and JWT pitfalls','SLOs, error budgets, tracing','Zero-downtime schema migrations','Spring Boot internals: proxies, transactions, auto-config','RAG pipeline end to end','LLM serving metrics and token rate limits','Agent safety and prompt injection','Three system designs practised end to end','Five leadership stories with numbers'];
+let done={};try{done=JSON.parse(localStorage.getItem('bsp-ck')||'{}')||{}}catch(e){done={}}
+$('#ck').innerHTML=ck.map((t,i)=>`<label for="ck-${i}"><input type="checkbox" id="ck-${i}" data-i="${i}" ${done[i]?'checked':''}><span>${t}</span></label>`).join('');
+function prog(){const n=ck.filter((_,i)=>done[i]).length;$('#pnum').textContent=n+'/'+ck.length;$('#pbar').style.width=(n/ck.length*100)+'%'}
+$('#ck').addEventListener('change',e=>{const c=e.target;if(c.dataset.i==null)return;done[c.dataset.i]=c.checked;try{localStorage.setItem('bsp-ck',JSON.stringify(done))}catch(x){}prog()});
+prog();
+
+/* Copy */
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const t=b.closest('.code').querySelector('pre').textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
+  setTimeout(()=>{b.textContent='Copy'},1600);
+}));
+}
+</script>
+</body>
+</html>
